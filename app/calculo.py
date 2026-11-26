@@ -16,7 +16,7 @@ SUPUESTOS ACORDADOS (ver pauta):
   2. Los productos NO se pueden guardar: lo que sobra de un envase abierto es merma.
   3. La cantidad de envases se calcula solo con la columna "Utilidad" de la tabla
      (personas que cubre un envase). La receta indica QUÉ ingredientes lleva.
-     Ejemplo: la cebolla rinde 2 personas por unidad, aunque la receta diga "1 unidad".
+     Ejemplo: la cebolla rinde 4 personas por unidad, aunque la receta diga "1 unidad".
   4. Costo por plato = costo de TODO lo comprado (merma incluida) / comensales.
   5. Precio de venta = costo por plato * 1,25 (ganancia del 25% sobre el costo).
 """
@@ -44,7 +44,7 @@ def validar_comensales(comensales):
 def calcular_insumo(ingrediente: Ingrediente, comensales: int) -> LineaInsumo:
     """Calcula envases, costo y merma de UN ingrediente para N comensales."""
     # Envases completos: se redondea HACIA ARRIBA porque el producto es indivisible.
-    # Ej.: 12 comensales / 10 por paquete = 1,2 -> hay que abrir 2 paquetes.
+    # Ej.: 12 comensales / 4 por paquete = 3 -> hay que abrir 3 paquetes.
     envases = math.ceil(comensales / ingrediente.personas_por_envase)
 
     costo_compra = envases * ingrediente.costo_envase

@@ -5,18 +5,24 @@ Curso: I CRIM Sistemas de Armas - Academia Politécnica Militar
 Profesor: Dr. Carlos Santibáñez Rodríguez
 Fecha: 26-11-2026
 Módulo: tda.py - Estructuras de datos y algoritmos hechos a mano (IE1, IE4, IE5)
-Librerías: ninguna (solo Python estándar)
+Librerías: json, os, tempfile (biblioteca estándar)
 
 Contiene:
   1. ColaOrdenes: TDA COLA (FIFO). Las órdenes de cocina se preparan en el orden
      en que llegaron: "el primero en entrar es el primero en salir".
   2. ordenar_mezcla: ordenamiento INTERNO por mezcla (merge sort), escrito a mano,
      para jerarquizar menús/insumos por pérdida de merma.
-  3. buscar_secuencial: búsqueda SECUENCIAL (recorre uno a uno hasta encontrar).
+  3. ordenar_externo: ordenamiento EXTERNO (por bloques en archivos temporales),
+     para cuando los datos no caben en memoria. Usa ordenar_mezcla por dentro.
+  4. buscar_secuencial: búsqueda SECUENCIAL (recorre uno a uno hasta encontrar).
 
 DECISIÓN DE DISEÑO: no se usan sorted() ni deque porque la pauta evalúa
 que se comprenda y se implemente la estructura/algoritmo.
 """
+
+import json
+import os
+import tempfile
 
 
 class ColaOrdenes:
@@ -110,3 +116,63 @@ def buscar_secuencial(elementos, condicion):
         if condicion(elemento):
             return elemento
     return None
+
+
+def ordenar_externo(filas, clave, tamano_bloque=50, descendente=False):
+    """Ordenamiento EXTERNO por mezcla de bloques (external merge sort).
+
+    Se usa cuando hay más datos de los que caben en memoria. Funciona en dos fases:
+      1) Se lee la entrada en BLOQUES de 'tamano_bloque' filas. Cada bloque se ordena
+         en memoria (con ordenar_mezcla) y se guarda en un archivo temporal ("corrida").
+      2) Se mezclan las corridas: en cada paso solo hay UNA fila de cada archivo en
+         memoria; se toma la menor (o mayor) de todas y se avanza ese archivo.
+
+    filas      : lista de diccionarios (deben poder guardarse como JSON)
+    clave      : función que entrega el valor por el cual se ordena
+    tamano_bloque: cuántas filas se ordenan juntas en memoria
+    Devuelve la lista completa ordenada. Los archivos temporales se borran solos.
+    """
+    if tamano_bloque < 1:
+        raise ValueError("El tamaño de bloque debe ser al menos 1.")
+
+    with tempfile.TemporaryDirectory() as carpeta:
+        # --- Fase 1: crear corridas ordenadas en disco ---
+        rutas = []
+        for inicio in range(0, len(filas), tamano_bloque):
+            bloque = ordenar_mezcla(filas[inicio:inicio + tamano_bloque], clave, descendente)
+            ruta = os.path.join(carpeta, f"corrida_{len(rutas)}.jsonl")
+            with open(ruta, "w", encoding="utf-8") as f:
+                for fila in bloque:
+                    f.write(json.dumps(fila) + "\n")      # una fila por línea
+            rutas.append(ruta)
+
+        # --- Fase 2: mezclar las corridas leyendo una fila a la vez de cada una ---
+        archivos = [open(r, "r", encoding="utf-8") for r in rutas]
+        try:
+            frentes = []                  # fila actual de cada archivo (None si se acabó)
+            for a in archivos:
+                linea = a.readline()
+                frentes.append(json.loads(linea) if linea else None)
+
+            resultado = []
+            while True:
+                elegido = None            # índice del archivo con la mejor fila
+                for i, fila in enumerate(frentes):
+                    if fila is None:
+                        continue
+                    if elegido is None:
+                        elegido = i
+                    else:
+                        a_clave, b_clave = clave(fila), clave(frentes[elegido])
+                        # '<' o '>' estricto: ante empate gana el archivo anterior (estable)
+                        if (a_clave > b_clave) if descendente else (a_clave < b_clave):
+                            elegido = i
+                if elegido is None:       # todos los archivos terminaron
+                    break
+                resultado.append(frentes[elegido])
+                linea = archivos[elegido].readline()
+                frentes[elegido] = json.loads(linea) if linea else None
+            return resultado
+        finally:
+            for a in archivos:            # cierra siempre los archivos, aunque haya error
+                a.close()

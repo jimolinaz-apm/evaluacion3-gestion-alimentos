@@ -22,7 +22,7 @@ import pandas as pd
 import streamlit as st
 
 import db
-from tda import ordenar_mezcla
+from tda import ordenar_externo, ordenar_mezcla
 
 COLOR = "#1f6f8b"                           # un solo color: las barras comparan la misma medida
 
@@ -195,6 +195,18 @@ def _analisis_mermas(ordenes, detalle):
         tabla_i.columns = ["Ingrediente", "Merma física acumulada", "Pérdida ($)"]
         st.dataframe(tabla_i, hide_index=True)
     plt.close("all")                         # libera la memoria de las figuras
+
+    # Ordenamiento EXTERNO: ordena todo el historial por pérdida usando bloques en
+    # archivos temporales (sirve aunque el historial crezca mucho).
+    with st.expander("Órdenes con mayor pérdida por merma (ordenamiento externo)"):
+        filas = [{"id": int(f["id"]), "menu": str(f["menu"]), "comensales": int(f["comensales"]),
+                  "costo_total": float(f["costo_total"]), "merma_total": float(f["merma_total"])}
+                 for f in ordenes.to_dict("records")]
+        top = ordenar_externo(filas, clave=lambda f: f["merma_total"], tamano_bloque=50,
+                              descendente=True)[:10]
+        tabla = pd.DataFrame(top)
+        tabla.columns = ["N° orden", "Menú", "Comensales", "Costo total ($)", "Pérdida por merma ($)"]
+        st.dataframe(tabla, hide_index=True)
 
 
 def mostrar():

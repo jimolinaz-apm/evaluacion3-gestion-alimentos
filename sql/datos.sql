@@ -5,12 +5,12 @@
 
 -- Ingredientes: (nombre, costo del envase en $, unidad de compra, personas por envase)
 insert into public.ingredientes (nombre, costo_envase, unidad_compra, personas_por_envase) values
-  ('Cebolla',        500, 'unidad',  2),
+  ('Cebolla',        500, 'unidad',  4),
   ('Arroz',         1500, 'paquete', 10),
   ('Tuto de pollo', 1200, 'unidad',  1),
   ('Carne molida',  1500, 'paquete', 4),
   ('Papa',          1000, 'kg',      4),
-  ('Tomate',        1500, 'kg',      6),
+  ('Tomate',        1500, 'kg',      4),
   ('Fideos',        1200, 'paquete', 4),
   ('Lechuga',       1000, 'unidad',  10),
   ('Huevo',         4500, 'empaque', 12),
@@ -20,7 +20,7 @@ on conflict (nombre) do nothing;
 -- Recetas (todas con base de 4 comensales)
 insert into public.recetas (nombre, base_comensales) values
   ('Arroz con Pollo y Ensalada', 4),
-  ('Carne Molida con Papas y Arroz', 4),
+  ('Carne Molida con Papas', 4),
   ('Tallarines con Salsa de Tomate', 4),
   ('Tortilla de Papas y Cebolla', 4),
   ('Pollo Salteado con Verduras', 4),
@@ -42,10 +42,10 @@ from (values
   ('Arroz con Pollo y Ensalada',         'Lechuga',       1, 'unidades'),
   ('Arroz con Pollo y Ensalada',         'Aceite',        4, 'porciones'),
 
-  ('Carne Molida con Papas y Arroz',     'Carne molida',  4, 'porciones'),
-  ('Carne Molida con Papas y Arroz',     'Papa',          6, 'unidades'),
-  ('Carne Molida con Papas y Arroz',     'Cebolla',       1, 'unidades'),
-  ('Carne Molida con Papas y Arroz',     'Aceite',        4, 'porciones'),
+  ('Carne Molida con Papas',             'Carne molida',  4, 'porciones'),
+  ('Carne Molida con Papas',             'Papa',          6, 'unidades'),
+  ('Carne Molida con Papas',             'Cebolla',       1, 'unidades'),
+  ('Carne Molida con Papas',             'Aceite',        4, 'porciones'),
 
   ('Tallarines con Salsa de Tomate',     'Fideos',        4, 'porciones'),
   ('Tallarines con Salsa de Tomate',     'Tomate',        4, 'unidades'),
